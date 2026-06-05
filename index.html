@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0d1117;
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stars-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#0d1117"/><defs><radialGradient id="grad1" cx="50%" cy="50%" r="50%" fx="50%" fy="50%"><stop offset="0%" style="stop-color:rgb(255,255,255);stop-opacity:1" /><stop offset="100%" style="stop-color:rgb(255,255,255);stop-opacity:0" /></radialGradient></defs><circle cx="10%" cy="20%" r="1" fill="white" /><circle cx="30%" cy="40%" r="2" fill="white" /><circle cx="50%" cy="60%" r="1" fill="white" /><circle cx="70%" cy="80%" r="2" fill="white" /><circle cx="90%" cy="10%" r="1" fill="white" /></svg>') repeat;
+            opacity: 0.8;
+            animation: move-stars 500s linear infinite;
+        }
+        
+        .quiz-container {
+            background-color: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 600px;
+            width: 90%;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        @keyframes move-stars {
+            from { background-position: 0 0; }
+            to { background-position: 10000px 10000px; }
+        }
+
+        .option-button {
+            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .option-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(100, 255, 218, 0.3);
+            background-color: rgba(100, 255, 218, 0.1);
+        }
+        .option-button.correct {
+            background-color: #27c88b;
+            color: white;
+            animation: pulse-correct 1s infinite;
+        }
+        .option-button.incorrect {
+            background-color: #ff6347;
+            color: white;
+            animation: shake 0.5s;
+        }
+        @keyframes pulse-correct {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 flex items-center justify-center min-h-screen p-4">
+
+    <div class="stars-bg"></div>
+
+    <div class="quiz-container">
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-white mb-6">Space Explorer Quiz</h1>
+
+        <div id="quiz-screen" class="space-y-6">
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-center mb-6"></h2>
+            
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Answer buttons will be dynamically added here -->
+            </div>
+            
+            <button id="next-button" class="mt-8 w-full py-3 px-6 rounded-full font-bold text-lg text-black bg-teal-400 hover:bg-teal-300 transition-colors duration-300 cursor-pointer" style="display: none;">Next Question</button>
+        </div>
+
+        <div id="score-screen" class="hidden">
+            <h2 id="score-text" class="text-3xl sm:text-4xl font-bold text-white mb-4"></h2>
+            <button id="restart-button" class="mt-8 w-full py-3 px-6 rounded-full font-bold text-lg text-black bg-indigo-500 hover:bg-indigo-400 transition-colors duration-300 cursor-pointer">Restart Quiz</button>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizQuestions = [
+                {
+                    question: "What is the name of the galaxy that contains our Solar System?",
+                    options: ["Andromeda Galaxy", "Milky Way Galaxy", "Triangulum Galaxy", "Sombrero Galaxy"],
+                    answer: 1
+                },
+                {
+                    question: "Which planet is known as the 'Red Planet'?",
+                    options: ["Mars", "Jupiter", "Venus", "Saturn"],
+                    answer: 0
+                },
+                {
+                    question: "What celestial body is at the center of our solar system?",
+                    options: ["Earth", "The Moon", "The Sun", "Jupiter"],
+                    answer: 2
+                },
+                {
+                    question: "What is the largest planet in our solar system?",
+                    options: ["Earth", "Mars", "Saturn", "Jupiter"],
+                    answer: 3
+                },
+                {
+                    question: "What is a 'light year' a measure of?",
+                    options: ["Time", "Distance", "Speed", "Weight"],
+                    answer: 1
+                },
+                {
+                question: "Which planet is near the planet Earth?",
+                options: ["Mars", "Venus", "Saturn","Jupiter"],
+                answer: 1
+                }
+            ];
+
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const nextButton = document.getElementById('next-button');
+            const scoreScreen = document.getElementById('score-screen');
+            const scoreText = document.getElementById('score-text');
+            const restartButton = document.getElementById('restart-button');
+            const quizScreen = document.getElementById('quiz-screen');
+
+            let currentQuestionIndex = 0;
+            let score = 0;
+            let questionAnswered = false;
+
+            function startQuiz() {
+                currentQuestionIndex = 0;
+                score = 0;
+                quizScreen.style.display = 'block';
+                scoreScreen.style.display = 'none';
+                showQuestion();
+            }
+
+            function showQuestion() {
+                questionAnswered = false;
+                nextButton.style.display = 'none';
+                optionsContainer.innerHTML = '';
+                
+                const currentQuestion = quizQuestions[currentQuestionIndex];
+                questionText.textContent = `${currentQuestionIndex + 1}. ${currentQuestion.question}`;
+
+                currentQuestion.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.classList.add('option-button', 'w-full', 'py-3', 'px-6', 'rounded-xl', 'text-white', 'text-lg', 'font-medium', 'bg-gray-800', 'hover:bg-gray-700', 'transition-colors', 'duration-200');
+                    button.dataset.index = index;
+                    button.addEventListener('click', () => handleAnswer(button, index));
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            function handleAnswer(selectedButton, selectedIndex) {
+                if (questionAnswered) return;
+                questionAnswered = true;
+
+                const currentQuestion = quizQuestions[currentQuestionIndex];
+                const correctIndex = currentQuestion.answer;
+                
+                if (selectedIndex === correctIndex) {
+                    score++;
+                    selectedButton.classList.add('correct');
+                    selectedButton.classList.remove('bg-gray-800', 'hover:bg-gray-700');
+                } else {
+                    selectedButton.classList.add('incorrect');
+                    selectedButton.classList.remove('bg-gray-800', 'hover:bg-gray-700');
+                    // Highlight the correct answer
+                    const correctButton = optionsContainer.querySelector(`[data-index='${correctIndex}']`);
+                    if (correctButton) {
+                        correctButton.classList.add('correct');
+                        correctButton.classList.remove('bg-gray-800', 'hover:bg-gray-700');
+                    }
+                }
+
+                // Disable all buttons after an answer is selected
+                Array.from(optionsContainer.children).forEach(btn => {
+                    btn.disabled = true;
+                });
+
+                nextButton.style.display = 'block';
+            }
+
+            function showFinalScore() {
+                quizScreen.style.display = 'none';
+                scoreScreen.style.display = 'block';
+                scoreText.textContent = `You scored ${score} out of ${quizQuestions.length}!`;
+            }
+
+            nextButton.addEventListener('click', () => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizQuestions.length) {
+                    showQuestion();
+                } else {
+                    showFinalScore();
+                }
+            });
+
+            restartButton.addEventListener('click', startQuiz);
+
+            // Initial start of the quiz
+            startQuiz();
+        });
+    </script>
+</body>
+</html>
